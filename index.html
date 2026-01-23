@@ -462,13 +462,13 @@
             </div>
         </div>
 
-        <!-- Error message si faltan parámetros -->
+        <!-- Error message si falta el link de pago -->
         <div id="errorMessage" class="error-message" style="display: none;">
-            <h3>⚠️ Información del producto no encontrada</h3>
+            <h3>⚠️ Link de pago no encontrado</h3>
             <p>Por favor accede a esta página desde el botón de compra del producto.</p>
         </div>
 
-        <!-- Resumen del producto -->
+        <!-- Resumen del producto (solo si hay info) -->
         <div id="productSummary" class="product-summary" style="display: none;">
             <div class="product-summary-title">Tu pedido</div>
             <div class="product-name" id="displayProductName">-</div>
@@ -484,7 +484,7 @@
             action="https://formspree.io/f/xbddegzw"
             method="POST"
         >
-            <!-- Campos ocultos para enviar info del producto -->
+            <!-- Campos ocultos para enviar info del producto (opcionales) -->
             <input type="hidden" name="producto" id="hiddenProducto">
             <input type="hidden" name="precio" id="hiddenPrecio">
             <input type="hidden" name="link_pago" id="hiddenLinkPago">
@@ -621,23 +621,26 @@
         function getURLParams() {
             const urlParams = new URLSearchParams(window.location.search);
             
+            // Solo el link de pago es obligatorio
             pagoLink = urlParams.get('pago') || '';
             producto = urlParams.get('producto') || '';
             precio = urlParams.get('precio') || '';
 
-            // Validar que llegaron los parámetros esenciales
-            if (!pagoLink || !producto || !precio) {
+            // Validar que al menos venga el link de pago
+            if (!pagoLink) {
                 document.getElementById('errorMessage').style.display = 'block';
                 document.getElementById('checkoutForm').style.display = 'none';
                 return false;
             }
 
-            // Mostrar resumen del producto
-            document.getElementById('displayProductName').textContent = producto;
-            document.getElementById('displayPrice').textContent = parseFloat(precio).toFixed(2);
-            document.getElementById('productSummary').style.display = 'block';
+            // Si hay info del producto, mostrarla
+            if (producto && precio) {
+                document.getElementById('displayProductName').textContent = producto;
+                document.getElementById('displayPrice').textContent = parseFloat(precio).toFixed(2);
+                document.getElementById('productSummary').style.display = 'block';
+            }
 
-            // Llenar campos ocultos
+            // Llenar campos ocultos (aunque estén vacíos)
             document.getElementById('hiddenProducto').value = producto;
             document.getElementById('hiddenPrecio').value = precio;
             document.getElementById('hiddenLinkPago').value = pagoLink;
